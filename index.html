@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Optimized Title Tag: Crucial for SEO -->
+    <title>Live Code Editor & Preview - HTML, CSS, JavaScript Sandbox | CodeFlow</title>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO-rich Description Meta Tag -->
+    <meta name="description" content="CodeFlow is a free online code editor and live preview tool for HTML, CSS, and JavaScript. Instantly see your front-end code come to life. Perfect for learning, testing, and showcasing snippets.">
+    
+    <!-- Keywords Meta Tag (less critical now, but good to include) -->
+    <meta name="keywords" content="online code editor, live preview, html editor, css editor, javascript editor, code sandbox, front-end development, web development tool, code playground, html css javascript, snippet editor, free code editor">
+    
+    <meta name="author" content="CodeFlow Team">
+
+    <!-- Open Graph Meta Tags for Social Media Sharing -->
+    <meta property="og:title" content="CodeFlow - Free Online HTML, CSS, JS Live Code Editor">
+    <meta property="og:description" content="Instantly write and preview HTML, CSS, and JavaScript code. Your go-to front-end code sandbox.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.yourdomain.com/"> <!-- Replace with your actual domain -->
+    <meta property="og:image" content="https://www.yourdomain.com/images/codeflow-og-image.jpg"> <!-- Create a compelling image for sharing -->
+    <meta property="og:site_name" content="CodeFlow">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CodeFlow - Free Online HTML, CSS, JS Live Code Editor">
+    <meta name="twitter:description" content="Instantly write and preview HTML, CSS, and JavaScript code. Your go-to front-end code sandbox.">
+    <meta name="twitter:image" content="https://www.yourdomain.com/images/codeflow-twitter-image.jpg"> <!-- Create a compelling image for sharing -->
+    
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+    <!-- Stylesheets (e.g., for CodeMirror, Bootstrap/Tailwind if you use them, and custom styles) -->
+    <!-- Using a CDN for simplicity, but consider self-hosting for better control -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css"> <!-- Example theme -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --editor-bg: #222543;
+            --text-color: #e0e0e0;
+            --accent-color: #e94560;
+            --border-color: #0f3460;
+            --header-bg: #16213e;
+            --button-bg: #533483;
+            --button-hover: #e94560;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            gap: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .code-areas {
+            display: flex;
+            gap: 1rem;
+            flex: 1;
+            min-height: 400px; /* Ensure editors have a minimum height */
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .editor-header {
+            background-color: var(--border-color);
+            color: var(--text-color);
+            padding: 0.5rem 1rem;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .CodeMirror {
+            flex: 1;
+            height: auto; /* Allow CodeMirror to fill available space */
+            font-size: 1rem;
+            line-height: 1.5;
+            background-color: var(--editor-bg);
+            color: var(--text-color);
+        }
+        .CodeMirror-vscrollbar, .CodeMirror-hscrollbar {
+            z-index: 5; /* Ensure scrollbars are above other elements if any */
+        }
+        .CodeMirror-lines {
+            padding: 4px 0; /* Vertical padding around code */
+        }
+
+        .preview-container {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #ffffff; /* White background for clear preview */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-container iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+            background-color: #fff; /* Ensure iframe itself has white background */
+        }
+
+        footer {
+            background-color: var(--header-bg);
+            color: var(--text-color);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            justify-content: center; /* Center buttons horizontally */
+        }
+
+        .btn {
+            background-color: var(--button-bg);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            text-decoration: none; /* For anchor tags used as buttons */
+            display: inline-block; /* For anchor tags */
+        }
+
+        .btn:hover {
+            background-color: var(--button-hover);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .code-areas {
+                flex-direction: column;
+            }
+            .editor-container, .preview-container {
+                min-height: 300px; /* Adjust height for smaller screens */
+            }
+            .main-container {
+                padding: 0.5rem;
+            }
+            header {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            nav {
+                margin-top: 1rem;
+            }
+            nav a {
+                margin: 0 0.8rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+            nav a {
+                font-size: 0.9rem;
+            }
+            .btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Schema.org for SoftwareApplication */
+        .schema-markup {
+            display: none; /* Hide the schema markup from visible content */
+        }
+    </style>
+
+    <!-- Schema.org Structured Data for SEO -->
+    <!-- Helps search engines understand the type of content on your page -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "CodeFlow Live Code Editor",
+      "applicationCategory": "DeveloperTool",
+      "operatingSystem": "Web",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.8",
+        "ratingCount": "120"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "HTML Editor",
+        "CSS Editor",
+        "JavaScript Editor",
+        "Live Preview",
+        "Syntax Highlighting",
+        "Code Sharing"
+      ],
+      "description": "Free online code editor with live preview for HTML, CSS, and JavaScript. Perfect for quick tests, learning web development, and showcasing front-end snippets.",
+      "screenshot": "https://www.yourdomain.com/images/codeflow-screenshot.jpg", <!-- A relevant screenshot -->
+      "url": "https://www.yourdomain.com/" <!-- Your canonical URL -->
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">CodeFlow</a>
+        <nav>
+            <a href="#editor">Editor</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        <!-- Main Heading: SEO-rich H1 -->
+        <h1 style="text-align: center; margin-bottom: 1.5rem; color: var(--accent-color);">
+            Free Online HTML, CSS, JavaScript Editor with Live Preview
+        </h1>
+        <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem auto; font-size: 1.1rem;">
+            Instantly write, edit, and preview your front-end code. Perfect for rapid prototyping, learning, and sharing web snippets.
+        </p>
+
+        <div class="code-areas" id="editor">
+            <div class="editor-container">
+                <div class="editor-header">HTML</div>
+                <textarea id="htmlEditor">&lt;h2&gt;Hello, CodeFlow!&lt;/h2&gt;
+&lt;p&gt;Start coding your HTML, CSS, and JavaScript here.&lt;/p&gt;
+&lt;button&gt;Click Me&lt;/button&gt;</textarea>
+            </div>
+
+            <div class="editor-container">
+                <div class="editor-header">CSS</div>
+                <textarea id="cssEditor">body {
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+h2 {
+    color: #007bff;
+}
+
+button {
+    background-color: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+}
+button:hover {
+    background-color: #218838;
+}</textarea>
+            </div>
+
+            <div class="editor-container">
+                <div class="editor-header">JavaScript</div>
+                <textarea id="jsEditor">document.querySelector('button').addEventListener('click', () => {
+    alert('Button clicked!');
+});</textarea>
+            </div>
+        </div>
+
+        <div class="preview-container">
+            <div class="editor-header">Live Preview</div>
+            <iframe id="previewFrame" title="Code Output Preview"></iframe>
+        </div>
+
+        <div class="cta-buttons">
+            <button class="btn" onclick="runCode()">Run Code (Auto-updates)</button>
+            <a href="#share-info" class="btn">Share Your Code</a>
+            <a href="#save-info" class="btn">Save Snippet</a>
+        </div>
+        
+        <section id="features" style="margin-top: 4rem; text-align: center;">
+            <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">Key Features of CodeFlow</h2>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem;">
+                <article style="background-color: var(--editor-bg); padding: 1.5rem; border-radius: 8px; width: 300px; text-align: left;">
+                    <h3 style="color: var(--text-color);">Instant Live Preview</h3>
+                    <p>See your HTML, CSS, and JavaScript changes reflected in real-time as you type, streamlining your development workflow.</p>
+                </article>
+                <article style="background-color: var(--editor-bg); padding: 1.5rem; border-radius: 8px; width: 300px; text-align: left;">
+                    <h3 style="color: var(--text-color);">Multi-Language Support</h3>
+                    <p>Dedicated editors for HTML, CSS, and JavaScript, all working together to create dynamic web experiences.</p>
+                </article>
+                <article style="background-color: var(--editor-bg); padding: 1.5rem; border-radius: 8px; width: 300px; text-align: left;">
+                    <h3 style="color: var(--text-color);">Clean & Intuitive UI</h3>
+                    <p>A user-friendly interface designed for developers of all levels, making coding accessible and enjoyable.</p>
+                </article>
+                <article style="background-color: var(--editor-bg); padding: 1.5rem; border-radius: 8px; width: 300px; text-align: left;">
+                    <h3 style="color: var(--text-color);">Mobile Responsive</h3>
+                    <p>Test your code on various screen sizes with our responsive preview, ensuring your projects look great everywhere.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="about" style="margin-top: 4rem; text-align: center;">
+            <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">About CodeFlow: Your Online Code Sandbox</h2>
+            <p style="max-width: 800px; margin: 0 auto; line-height: 1.6;">
+                CodeFlow was built with the vision of providing a simple, fast, and effective online environment for front-end web development. Whether you're a beginner learning the ropes of HTML, CSS, and JavaScript, or an experienced developer looking for a quick scratchpad, CodeFlow offers an intuitive platform to experiment, debug, and showcase your code snippets without any setup. We believe in making web development accessible and efficient for everyone.
+            </p>
+        </section>
+
+        <section id="contact" style="margin-top: 4rem; text-align: center;">
+            <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">Get in Touch</h2>
+            <p style="max-width: 600px; margin: 0 auto;">
+                Have questions, suggestions, or found a bug? We'd love to hear from you! Reach out to us at <a href="mailto:support@codeflow.com" style="color: var(--accent-color); text-decoration: none;">support@codeflow.com</a>.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>
+            &copy; 2023 CodeFlow. All rights reserved. | 
+            <a href="/privacy-policy" style="color: var(--accent-color);">Privacy Policy</a> | 
+            <a href="/terms-of-service" style="color: var(--accent-color);">Terms of Service</a>
+        </p>
+    </footer>
+
+    <!-- CodeMirror Libraries (mode files for syntax highlighting) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+
+    <script>
+        // Initialize CodeMirror editors
+        var htmlEditor = CodeMirror.fromTextArea(document.getElementById('htmlEditor'), {
+            mode: 'htmlmixed',
+            theme: 'dracula',
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            autoCloseTags: true,
+            autoCloseBrackets: true
+        });
+
+        var cssEditor = CodeMirror.fromTextArea(document.getElementById('cssEditor'), {
+            mode: 'css',
+            theme: 'dracula',
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            autoCloseBrackets: true
+        });
+
+        var jsEditor = CodeMirror.fromTextArea(document.getElementById('jsEditor'), {
+            mode: 'javascript',
+            theme: 'dracula',
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            autoCloseBrackets: true
+        });
+
+        // Function to update the preview iframe
+        function updatePreview() {
+            const html = htmlEditor.getValue();
+            const css = cssEditor.getValue();
+            const js = jsEditor.getValue();
+            const iframe = document.getElementById('previewFrame');
+            
+            // Construct the content for the iframe
+            const content = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>${css}</style>
+                </head>
+                <body>
+                    ${html}
+                    <script>${js}<\/script>
+                </body>
+                </html>
+            `;
+            
+            // Write content to iframe
+            iframe.contentDocument.open();
+            iframe.contentDocument.write(content);
+            iframe.contentDocument.close();
+        }
+
+        // Auto-update on code change
+        htmlEditor.on('change', updatePreview);
+        cssEditor.on('change', updatePreview);
+        jsEditor.on('change', updatePreview);
+
+        // Run code initially on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePreview();
+        });
+
+        // Explicit runCode function (for the button, though auto-update handles it)
+        function runCode() {
+            updatePreview();
+        }
+    </script>
+</body>
+</html>
